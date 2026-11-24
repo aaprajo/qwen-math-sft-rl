@@ -10,10 +10,10 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 
 **Goal:** A working uv environment that uses the Mac GPU.
 
-- [ ] `uv sync` in the repo root
-- [ ] Confirm `torch.backends.mps.is_available()` prints `True`
-- [ ] Run `SKIP_EXPENSIVE=1 RUN_REAL_DOWNLOAD_TESTS=0 uv run pytest tests/test_ch03.py` as a smoke test
-- [ ] Create `experiment/results.md` with the empty results table and a run log (command, date, output files)
+- [x] `uv sync` in the repo root
+- [x] Confirm `torch.backends.mps.is_available()` prints `True`
+- [x] Run `SKIP_EXPENSIVE=1 RUN_REAL_DOWNLOAD_TESTS=0 uv run pytest tests/test_ch03.py` as a smoke test
+- [x] Create `experiment/results.md` with the empty results table and a run log (command, date, output files)
 
 ---
 

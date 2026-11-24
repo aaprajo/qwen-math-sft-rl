@@ -1,0 +1,32 @@
+# Results: SFT vs RL vs SFT → RL on Qwen3 0.6B (MATH-500)
+
+Design: `../RUN_PLAN.md`. Specs: `specs/`. Large outputs (`*.jsonl`, `*.pth`, `*.csv`) are git-ignored;
+paths below point to them on this machine.
+
+## Results
+
+| Arm | MATH-500 acc | Author's ref | Avg answer length | Train time | Peak memory |
+|---|---|---|---|---|---|
+| 0. Base | | 15.2% | | – | |
+| A. SFT | | 45.0% | | | |
+| B. RL only | | – | | | |
+| C. SFT → RL | | – | | | |
+
+## Environment
+
+| Item | Value |
+|---|---|
+| Machine | Mac16,11, Apple M4 Pro, 24 GB unified memory |
+| macOS | 26.6.2 |
+| Python | 3.13.13 (`.python-version`, via uv) |
+| PyTorch | 2.10.0, `mps` available |
+| Repo commit | `9e7d92b` (book code unchanged) |
+| Dependencies | `uv sync --group dev` from `uv.lock` (lock unchanged) |
+
+## Run log
+
+| Date | Phase / Arm | Command | Settings | Outputs | Notes |
+|---|---|---|---|---|---|
+| 2026-11-24 | 1 / setup | `uv sync --group dev` | Python 3.13 | `.venv/` | OK; `uv.lock` unchanged |
+| 2026-11-24 | 1 / setup | `uv run python -c "import torch; print(torch.backends.mps.is_available())"` | – | – | `True`; `get_device()` → `mps` |
+| 2026-11-24 | 1 / setup | `SKIP_EXPENSIVE=1 RUN_REAL_DOWNLOAD_TESTS=0 uv run pytest tests/test_ch03.py` | – | – | 15 passed, 3 skipped, 8.0 s |
