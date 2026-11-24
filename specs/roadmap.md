@@ -21,19 +21,19 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 
 **Goal:** Prove the evaluation pipeline works and measure its speed.
 
-- [ ] `cd ch03/02_math500-verifier-scripts && uv run evaluate_math500.py --dataset_size 100 --which_model base`
-- [ ] Move the `.jsonl` to `experiment/evals/arm0-base-100.jsonl`
-- [ ] Log accuracy and wall time in `experiment/results.md`
+- [x] `cd ch03/02_math500-verifier-scripts && uv run evaluate_math500.py --dataset_size 100 --which_model base`
+- [x] Move the `.jsonl` to `experiment/evals/arm0-base-100.jsonl`
+- [x] Log accuracy and wall time in `experiment/results.md`
 
 ---
 
 ## Phase 3: Measurement Helpers
 
-**Goal:** Fill the columns the book scripts do not report on a Mac, without editing them.
+**Goal:** One script that turns an eval `.jsonl` (plus its `/usr/bin/time -l` log) into a results-table row, without editing book code.
 
-- [ ] `experiment/answer_length.py`: average generated-answer length from an eval `.jsonl`
-- [ ] Decide how to record peak memory on `mps` (wrapper script using `torch.mps` vs Activity Monitor)
-- [ ] Record train time from each script's `logs/*_metrics.csv` or console output
+- [ ] `experiment/summarize_eval.py`: accuracy, average answer length (tokens, same tokenizer as the eval), cut-off rate, wall time and max RSS
+- [ ] Run every later eval and training job under `/usr/bin/time -l ... > experiment/<...>.log 2>&1`
+- [ ] Check it against the Phase 2 numbers printed by `evaluate_math500.py`
 
 ---
 

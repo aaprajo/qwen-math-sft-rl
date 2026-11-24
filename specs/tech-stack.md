@@ -59,15 +59,14 @@ Outputs, per script (`SCRIPT_NAME = Path(__file__).stem`):
   `MASTER_ADDR`, `MASTER_PORT` (FSDP script).
 
 ## Gaps / Future Considerations
-- **Peak memory is not recorded on a Mac.** `distill.py`, `rlvr_grpo_original_no_kl.py` and
+- **Peak memory is not recorded on a Mac** (workaround: run under `/usr/bin/time -l` and use max resident set size). `distill.py`, `rlvr_grpo_original_no_kl.py` and
   `7_6_plus_format_reward.py` report it only via `torch.cuda.max_memory_allocated()`. The results
   table needs another source (for example `torch.mps.driver_allocated_memory()` from a wrapper, or
   Activity Monitor).
 - **Eval output files overwrite each other.** The `.jsonl` name depends only on model kind and
   device, so Arm A and Arm C (both `reasoning` on `mps`) write the same file. Rename or move it after
   each eval.
-- **Average answer length is not reported** by `evaluate_math500.py`; it must be computed from the
-  `.jsonl`.
+- **Average answer length** is printed by `evaluate_math500.py` (tokens, `reasoning_from_scratch/ch03.py:evaluate_math500_stream`) but not saved; the cut-off rate (answers hitting `--max_new_tokens`) is not reported.
 - **Train time** is printed per step, not saved as a total; record it from the console or the CSV.
 - **No experiment tracking or results file** exists; results live only in the table in `../RUN_PLAN.md`.
 - **Basic GRPO is unstable past ~50 steps** (RUN_PLAN, from the repo): deliberate limit of the method.

@@ -30,3 +30,4 @@ paths below point to them on this machine.
 | 2026-11-24 | 1 / setup | `uv sync --group dev` | Python 3.13 | `.venv/` | OK; `uv.lock` unchanged |
 | 2026-11-24 | 1 / setup | `uv run python -c "import torch; print(torch.backends.mps.is_available())"` | – | – | `True`; `get_device()` → `mps` |
 | 2026-11-24 | 1 / setup | `SKIP_EXPENSIVE=1 RUN_REAL_DOWNLOAD_TESTS=0 uv run pytest tests/test_ch03.py` | – | – | 15 passed, 3 skipped, 8.0 s |
+| 2026-11-24 | 2 / Arm 0 | `cd ch03/02_math500-verifier-scripts && /usr/bin/time -l uv run evaluate_math500.py --dataset_size 100 --which_model base` | 100 problems, `max_new_tokens` 2048 | `experiment/evals/arm0-base-100.{jsonl,log}` | 18.0% (18/100), avg 87.1 tokens, 1% cut off; eval 3.7 min (7.0 min incl. 1.4 GB weight download); max RSS 3.10 GB |
