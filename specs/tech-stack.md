@@ -64,6 +64,7 @@ Outputs, per script (`SCRIPT_NAME = Path(__file__).stem`):
   `7_6_plus_format_reward.py` report it only via `torch.cuda.max_memory_allocated()`. The results
   table needs another source (for example `torch.mps.driver_allocated_memory()` from a wrapper, or
   Activity Monitor).
+- **Distillation on MPS fragments the allocator cache** (sequence lengths vary up to 2048): full SFT OOMed with 14.5 GiB of tensors and 15.6 GiB of other allocations. Run with `PYTORCH_MPS_LOW_WATERMARK_RATIO=1.0`.
 - **The ch06 GRPO script appends to tracked author logs** (`ch06/02_rlvr_grpo_scripts_intro/logs/*_metrics.{csv,txt}`); move ours out and restore with git after each run.
 - **Eval output files overwrite each other.** The `.jsonl` name depends only on model kind and
   device, so Arm A and Arm C (both `reasoning` on `mps`) write the same file. Rename or move it after
