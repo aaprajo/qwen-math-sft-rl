@@ -31,9 +31,9 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 
 **Goal:** One script that turns an eval `.jsonl` (plus its `/usr/bin/time -l` log) into a results-table row, without editing book code.
 
-- [ ] `experiment/summarize_eval.py`: accuracy, average answer length (tokens, same tokenizer as the eval), cut-off rate, wall time and max RSS
-- [ ] Run every later eval and training job under `/usr/bin/time -l ... > experiment/<...>.log 2>&1`
-- [ ] Check it against the Phase 2 numbers printed by `evaluate_math500.py`
+- [x] `experiment/summarize_eval.py`: accuracy, average answer length (tokens, same tokenizer as the eval), cut-off rate, wall time and max RSS
+- [x] Run every later eval and training job under `/usr/bin/time -l ... > experiment/<...>.log 2>&1`
+- [x] Check it against the Phase 2 numbers printed by `evaluate_math500.py`
 
 ---
 

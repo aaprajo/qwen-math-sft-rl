@@ -12,6 +12,14 @@ paths below point to them on this machine.
 | B. RL only | | – | | | |
 | C. SFT → RL | | – | | | |
 
+## How numbers are measured
+
+- Accuracy, average answer length and cut-off rate: `uv run experiment/summarize_eval.py <jsonl> --which_model <base|reasoning> --max_new_tokens <N> --log <log>`.
+- Every run: `/usr/bin/time -l uv run <script> ... > experiment/<evals|train>/<name>.log 2>&1`.
+- Eval time: the script's `Total time` (excludes downloads). Train time: `real` from `/usr/bin/time`.
+- Peak memory: max resident set size from `/usr/bin/time -l`. A lower bound on Apple Silicon (MPS
+  allocations may not all count toward RSS); book scripts only report CUDA memory.
+
 ## Environment
 
 | Item | Value |
