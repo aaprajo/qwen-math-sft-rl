@@ -64,7 +64,7 @@ Outputs, per script (`SCRIPT_NAME = Path(__file__).stem`):
   `7_6_plus_format_reward.py` report it only via `torch.cuda.max_memory_allocated()`. The results
   table needs another source (for example `torch.mps.driver_allocated_memory()` from a wrapper, or
   Activity Monitor).
-- **Distillation on MPS fragments the allocator cache** (sequence lengths vary up to 2048): full SFT OOMed with 14.5 GiB of tensors and 15.6 GiB of other allocations. Run with `PYTORCH_MPS_LOW_WATERMARK_RATIO=1.0`.
+- **MPS leaks memory per distinct input shape.** Driver memory grows ≈0.3 GB per training step when sequence lengths vary (distillation: OOM between steps 50 and 100 every time) while tensor memory stays flat; `torch.mps.empty_cache()` and `PYTORCH_MPS_LOW_WATERMARK_RATIO` do not help. Fix in `experiment/run_mps.py`: `RUN_MPS_PAD_TO=128` pads no-cache forward passes to 16 length buckets (causal attention, so real-token logits are unchanged) and `RUN_MPS_GRAD_CKPT=1` adds per-block gradient checkpointing (un-fused attention keeps T×T scores for 28 layers). Both are tested for equivalence in `experiment/test_run_mps.py`. KV-cache generation (GRPO rollouts) still sees growing key lengths, so watch driver memory on longer RL runs.
 - **The ch06 GRPO script appends to tracked author logs** (`ch06/02_rlvr_grpo_scripts_intro/logs/*_metrics.{csv,txt}`); move ours out and restore with git after each run.
 - **Eval output files overwrite each other.** The `.jsonl` name depends only on model kind and
   device, so Arm A and Arm C (both `reasoning` on `mps`) write the same file. Rename or move it after
