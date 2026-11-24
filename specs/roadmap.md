@@ -41,9 +41,9 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 
 **Goal:** Confirm GRPO runs on the Mac and measure seconds per step.
 
-- [ ] `cd ch06/02_rlvr_grpo_scripts_intro && uv run rlvr_grpo_original_no_kl.py --steps 10 --num_rollouts 4 --max_new_tokens 512 --show_eta`
-- [ ] Note seconds per step and peak memory; project the 50-step time
-- [ ] Delete or set aside the 10-step checkpoint so it is not confused with the real run
+- [x] `cd ch06/02_rlvr_grpo_scripts_intro && uv run rlvr_grpo_original_no_kl.py --steps 10 --num_rollouts 4 --max_new_tokens 512 --show_eta` → OOM on MPS; done with `experiment/run_mps.py` at `--max_new_tokens 256`
+- [x] Note seconds per step and peak memory; project the 50-step time
+- [x] Delete or set aside the 10-step checkpoint so it is not confused with the real run
 
 ---
 
@@ -72,7 +72,7 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 
 **Goal:** 50-step GRPO from the base model, evaluated.
 
-- [ ] `uv run rlvr_grpo_original_no_kl.py --steps 50 --num_rollouts 4 --max_new_tokens 512`
+- [ ] `uv run ../../experiment/run_mps.py rlvr_grpo_original_no_kl.py --steps 50 --num_rollouts 4 --max_new_tokens 256` (4×512 OOMs on 24 GB MPS, Phase 4); restore `logs/` from git afterwards
 - [ ] Evaluate with `--which_model base --checkpoint_path <step 50 checkpoint>` on 500 problems
 - [ ] Move the `.jsonl` to `experiment/evals/armB-rl-500.jsonl`; log time and memory
 
@@ -82,9 +82,10 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 
 **Goal:** 50-step GRPO with format reward, starting from the Arm A checkpoint.
 
+- [ ] Memory check first: 4×512 OOMs on MPS for the base model (Phase 4) and the SFT model answers longer; test 10 steps at 4×384 and 2×512 via `experiment/run_mps.py`, pick the setting that fits, and log the trade-off
 - [ ] `uv run 7_6_plus_format_reward.py --help`; decide on `--kl_coeff` and format-reward settings and log them
-- [ ] `uv run 7_6_plus_format_reward.py --steps 50 --num_rollouts 4 --max_new_tokens 512 --checkpoint_path <Arm A epoch1>.pth`
-- [ ] If the reward stays near zero (cut-off rollouts), rerun with `--max_new_tokens 1024`
+- [ ] `uv run ../../experiment/run_mps.py 7_6_plus_format_reward.py --steps 50 <rollout settings from the memory check> --checkpoint_path <Arm A epoch1>.pth`
+- [ ] If the reward stays near zero (cut-off rollouts), log it: a longer budget does not fit in 24 GB with this script
 - [ ] Evaluate with `--which_model reasoning --max_new_tokens 4096` on 500 problems; move the `.jsonl` to `experiment/evals/armC-sft-rl-500.jsonl`
 
 ---

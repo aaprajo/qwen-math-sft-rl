@@ -17,8 +17,12 @@ paths below point to them on this machine.
 - Accuracy, average answer length and cut-off rate: `uv run experiment/summarize_eval.py <jsonl> --which_model <base|reasoning> --max_new_tokens <N> --log <log>`.
 - Every run: `/usr/bin/time -l uv run <script> ... > experiment/<evals|train>/<name>.log 2>&1`.
 - Eval time: the script's `Total time` (excludes downloads). Train time: `real` from `/usr/bin/time`.
-- Peak memory: max resident set size from `/usr/bin/time -l`. A lower bound on Apple Silicon (MPS
-  allocations may not all count toward RSS); book scripts only report CUDA memory.
+- Peak memory: **peak tensor memory** printed by `experiment/run_mps.py` (samples
+  `torch.mps.current_allocated_memory()` every 0.25 s). Max RSS from `/usr/bin/time -l` is useless on MPS
+  (3.4 GB while MPS held 23 GB); `torch.mps.driver_allocated_memory()` overstates it (includes allocator reservations).
+- Training runs go through `uv run ../../experiment/run_mps.py <script> ...` from the script's directory.
+- The ch06 script appends to tracked author logs in `ch06/02_rlvr_grpo_scripts_intro/logs/`: move ours to
+  `experiment/train/` after each run and `git checkout --` that folder.
 
 ## Environment
 
@@ -39,3 +43,6 @@ paths below point to them on this machine.
 | 2026-11-24 | 1 / setup | `uv run python -c "import torch; print(torch.backends.mps.is_available())"` | – | – | `True`; `get_device()` → `mps` |
 | 2026-11-24 | 1 / setup | `SKIP_EXPENSIVE=1 RUN_REAL_DOWNLOAD_TESTS=0 uv run pytest tests/test_ch03.py` | – | – | 15 passed, 3 skipped, 8.0 s |
 | 2026-11-24 | 2 / Arm 0 | `cd ch03/02_math500-verifier-scripts && /usr/bin/time -l uv run evaluate_math500.py --dataset_size 100 --which_model base` | 100 problems, `max_new_tokens` 2048 | `experiment/evals/arm0-base-100.{jsonl,log}` | 18.0% (18/100), avg 87.1 tokens, 1% cut off; eval 3.7 min (7.0 min incl. 1.4 GB weight download); max RSS 3.10 GB |
+| 2026-11-24 | 4 / Arm B | `rlvr_grpo_original_no_kl.py --steps 10 --num_rollouts 4 --max_new_tokens 512 --show_eta` | plain | `experiment/train/armB-smoke10-oom.*` | **MPS OOM at step 9** (23.2 GiB allocated); 8 steps done |
+| 2026-11-24 | 4 / Arm B | same, via `experiment/run_mps.py` (empty_cache after each step) | 4×512 | `experiment/train/armB-smoke10-oom2.*` | **OOM again at step 9**; peak tensor 22.8 GB, so real demand, not fragmentation |
+| 2026-11-24 | 4 / Arm B | `run_mps.py rlvr_grpo_original_no_kl.py --steps 10 --num_rollouts 4 --max_new_tokens 256 --show_eta` | 4×256 (**deviation** from RUN_PLAN's 4×512) | `experiment/train/armB-smoke10{.log,-metrics.csv,.pth}` | OK: 57.7 s total (≈4–6 s/step), peak tensor 12.45 GB, 0 swaps; projected 50 steps ≈ 5 min |

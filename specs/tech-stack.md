@@ -59,10 +59,12 @@ Outputs, per script (`SCRIPT_NAME = Path(__file__).stem`):
   `MASTER_ADDR`, `MASTER_PORT` (FSDP script).
 
 ## Gaps / Future Considerations
-- **Peak memory is not recorded on a Mac** (workaround: run under `/usr/bin/time -l` and use max resident set size). `distill.py`, `rlvr_grpo_original_no_kl.py` and
+- **Peak memory is not recorded on a Mac.** Use `experiment/run_mps.py` (peak tensor memory); max RSS does not see MPS memory.
+- **GRPO memory on MPS is about 2× the repo's CUDA figures.** `ch06.py:sequence_logprob` keeps float32 logits and `log_softmax` over the 151,936-token vocabulary for every rollout until backward. 4 rollouts × 512 tokens OOMs on a 24 GB Mac (22.8 GB of tensors); 4 × 256 peaks at 12.45 GB. `distill.py`, `rlvr_grpo_original_no_kl.py` and
   `7_6_plus_format_reward.py` report it only via `torch.cuda.max_memory_allocated()`. The results
   table needs another source (for example `torch.mps.driver_allocated_memory()` from a wrapper, or
   Activity Monitor).
+- **The ch06 GRPO script appends to tracked author logs** (`ch06/02_rlvr_grpo_scripts_intro/logs/*_metrics.{csv,txt}`); move ours out and restore with git after each run.
 - **Eval output files overwrite each other.** The `.jsonl` name depends only on model kind and
   device, so Arm A and Arm C (both `reasoning` on `mps`) write the same file. Rename or move it after
   each eval.
