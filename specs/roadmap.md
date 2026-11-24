@@ -1,0 +1,99 @@
+# Roadmap
+
+Phases are intentionally small — each should be implementable in one focused session.
+Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new files go under
+`experiment/` (new folder) unless a phase says otherwise.
+
+---
+
+## Phase 1: Environment Setup
+
+**Goal:** A working uv environment that uses the Mac GPU.
+
+- [ ] `uv sync` in the repo root
+- [ ] Confirm `torch.backends.mps.is_available()` prints `True`
+- [ ] Run `SKIP_EXPENSIVE=1 RUN_REAL_DOWNLOAD_TESTS=0 uv run pytest tests/test_ch03.py` as a smoke test
+- [ ] Create `experiment/results.md` with the empty results table and a run log (command, date, output files)
+
+---
+
+## Phase 2: Baseline Smoke Test (Arm 0, 100 problems)
+
+**Goal:** Prove the evaluation pipeline works and measure its speed.
+
+- [ ] `cd ch03/02_math500-verifier-scripts && uv run evaluate_math500.py --dataset_size 100 --which_model base`
+- [ ] Move the `.jsonl` to `experiment/evals/arm0-base-100.jsonl`
+- [ ] Log accuracy and wall time in `experiment/results.md`
+
+---
+
+## Phase 3: Measurement Helpers
+
+**Goal:** Fill the columns the book scripts do not report on a Mac, without editing them.
+
+- [ ] `experiment/answer_length.py`: average generated-answer length from an eval `.jsonl`
+- [ ] Decide how to record peak memory on `mps` (wrapper script using `torch.mps` vs Activity Monitor)
+- [ ] Record train time from each script's `logs/*_metrics.csv` or console output
+
+---
+
+## Phase 4: RL Smoke Test (Arm B, 10 steps)
+
+**Goal:** Confirm GRPO runs on the Mac and measure seconds per step.
+
+- [ ] `cd ch06/02_rlvr_grpo_scripts_intro && uv run rlvr_grpo_original_no_kl.py --steps 10 --num_rollouts 4 --max_new_tokens 512 --show_eta`
+- [ ] Note seconds per step and peak memory; project the 50-step time
+- [ ] Delete or set aside the 10-step checkpoint so it is not confused with the real run
+
+---
+
+## Phase 5: SFT Training (Arm A)
+
+**Goal:** One-epoch distillation checkpoint (the longest job; run overnight).
+
+- [ ] Download `qwen3-235b-a22b-math-train.json` from `rasbt/math_distill` into `ch08/04_train_with_distillation/`
+- [ ] `uv run distill.py --data_path qwen3-235b-a22b-math-train.json --validation_size 25 --epochs 1 --lr 1e-5 --max_seq_len 2048 --use_think_tokens --grad_clip 1.0`
+- [ ] If too slow or out of memory: `--max_seq_len 1024` or `--dataset_size N`, and log the change
+- [ ] Record the checkpoint path (`checkpoints/distill/...-epoch1.pth`) and train time
+
+---
+
+## Phase 6: SFT Evaluation (Arm A)
+
+**Goal:** Check Arm A against the author's 45.0%.
+
+- [ ] Evaluate on 100, then 500 problems with `--which_model reasoning --max_new_tokens 4096 --checkpoint_path <epoch1>.pth`
+- [ ] Move the `.jsonl` to `experiment/evals/armA-sft-500.jsonl`
+- [ ] If far below 45.0%, evaluate the reference checkpoint from `rasbt/qwen3-from-scratch-distill-checkpoints` to separate training from eval problems
+
+---
+
+## Phase 7: RL Only (Arm B, full run)
+
+**Goal:** 50-step GRPO from the base model, evaluated.
+
+- [ ] `uv run rlvr_grpo_original_no_kl.py --steps 50 --num_rollouts 4 --max_new_tokens 512`
+- [ ] Evaluate with `--which_model base --checkpoint_path <step 50 checkpoint>` on 500 problems
+- [ ] Move the `.jsonl` to `experiment/evals/armB-rl-500.jsonl`; log time and memory
+
+---
+
+## Phase 8: SFT → RL (Arm C)
+
+**Goal:** 50-step GRPO with format reward, starting from the Arm A checkpoint.
+
+- [ ] `uv run 7_6_plus_format_reward.py --help`; decide on `--kl_coeff` and format-reward settings and log them
+- [ ] `uv run 7_6_plus_format_reward.py --steps 50 --num_rollouts 4 --max_new_tokens 512 --checkpoint_path <Arm A epoch1>.pth`
+- [ ] If the reward stays near zero (cut-off rollouts), rerun with `--max_new_tokens 1024`
+- [ ] Evaluate with `--which_model reasoning --max_new_tokens 4096` on 500 problems; move the `.jsonl` to `experiment/evals/armC-sft-rl-500.jsonl`
+
+---
+
+## Phase 9: Final Evaluations and Results
+
+**Goal:** A filled-in results table and an answer to the research question.
+
+- [ ] Run the base model on all 500 problems (Arm 0) and compare with 15.2%
+- [ ] Compute average answer length for every arm with `experiment/answer_length.py`
+- [ ] Fill in `experiment/results.md`: accuracy, length, train time, peak memory
+- [ ] Write the conclusion: C vs A, C−A vs B−base, and answer length A vs C
