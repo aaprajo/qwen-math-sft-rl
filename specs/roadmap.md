@@ -51,10 +51,10 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 
 **Goal:** One-epoch distillation checkpoint (the longest job; run overnight).
 
-- [ ] Download `qwen3-235b-a22b-math-train.json` from `rasbt/math_distill` into `ch08/04_train_with_distillation/`
-- [ ] `uv run distill.py --data_path qwen3-235b-a22b-math-train.json --validation_size 25 --epochs 1 --lr 1e-5 --max_seq_len 2048 --use_think_tokens --grad_clip 1.0`
-- [ ] If too slow or out of memory: `--max_seq_len 1024` or `--dataset_size N`, and log the change
-- [ ] Record the checkpoint path (`checkpoints/distill/...-epoch1.pth`) and train time
+- [x] Download `qwen3-235b-a22b-math-train.json` from `rasbt/math_distill` into `ch08/04_train_with_distillation/`
+- [x] `uv run distill.py --data_path qwen3-235b-a22b-math-train.json --validation_size 25 --epochs 1 --lr 1e-5 --max_seq_len 2048 --use_think_tokens --grad_clip 1.0`
+- [x] If too slow or out of memory: `--max_seq_len 1024` or `--dataset_size N`, and log the change → OOM fixed without changing the data: `RUN_MPS_GRAD_CKPT=1 RUN_MPS_PAD_TO=128` via `experiment/run_mps.py` (logged)
+- [x] Record the checkpoint path (`checkpoints/distill/...-epoch1.pth`) and train time → `experiment/train/armA-sft-epoch1.pth`, 208 min
 
 ---
 
