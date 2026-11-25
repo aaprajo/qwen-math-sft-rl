@@ -62,8 +62,7 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 
 **Goal:** Check Arm A against the author's 45.0%.
 
-- [ ] Evaluate on 100, then 500 problems with `--which_model reasoning --max_new_tokens 4096 --checkpoint_path <epoch1>.pth`
-- [ ] Move the `.jsonl` to `experiment/evals/armA-sft-500.jsonl`
+- [ ] `experiment/eval_arm.sh armA-sft-100 reasoning 100 4096 <epoch1 checkpoint>`, then the same with `armA-sft-500 ... 500`
 - [ ] If far below 45.0%, evaluate the reference checkpoint from `rasbt/qwen3-from-scratch-distill-checkpoints` to separate training from eval problems
 
 ---
@@ -72,9 +71,9 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 
 **Goal:** 50-step GRPO from the base model, evaluated.
 
-- [ ] `uv run ../../experiment/run_mps.py rlvr_grpo_original_no_kl.py --steps 50 --num_rollouts 4 --max_new_tokens 256` (4×512 OOMs on 24 GB MPS, Phase 4); restore `logs/` from git afterwards
-- [ ] Evaluate with `--which_model base --checkpoint_path <step 50 checkpoint>` on 500 problems
-- [ ] Move the `.jsonl` to `experiment/evals/armB-rl-500.jsonl`; log time and memory
+- [ ] 10-step check of RUN_PLAN's 4×512 with `RUN_MPS_GRAD_CKPT=1 RUN_MPS_PAD_TO=128` (the Phase 5 fixes); fall back to 4×256 if it OOMs
+- [ ] `uv run ../../experiment/run_mps.py rlvr_grpo_original_no_kl.py --steps 50 --num_rollouts 4 --max_new_tokens <512|256>` with those env vars; restore `logs/` from git afterwards
+- [ ] `experiment/eval_arm.sh armB-rl-500 base 500 2048 <step 50 checkpoint>`; log time and memory
 
 ---
 
@@ -82,11 +81,11 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 
 **Goal:** 50-step GRPO with format reward, starting from the Arm A checkpoint.
 
-- [ ] Memory check first: 4×512 OOMs on MPS for the base model (Phase 4) and the SFT model answers longer; test 10 steps at 4×384 and 2×512 via `experiment/run_mps.py`, pick the setting that fits, and log the trade-off
+- [ ] Memory check first: 4×512 OOMs on MPS for the base model (Phase 4) and the SFT model answers longer; test 10 steps at 4×512 (with the Phase 5 env vars), then 4×384 and 2×512, pick the setting that fits, and log the trade-off
 - [ ] `uv run 7_6_plus_format_reward.py --help`; decide on `--kl_coeff` and format-reward settings and log them
 - [ ] `uv run ../../experiment/run_mps.py 7_6_plus_format_reward.py --steps 50 <rollout settings from the memory check> --checkpoint_path <Arm A epoch1>.pth`
 - [ ] If the reward stays near zero (cut-off rollouts), log it: a longer budget does not fit in 24 GB with this script
-- [ ] Evaluate with `--which_model reasoning --max_new_tokens 4096` on 500 problems; move the `.jsonl` to `experiment/evals/armC-sft-rl-500.jsonl`
+- [ ] `experiment/eval_arm.sh armC-sft-rl-500 reasoning 500 4096 <step 50 checkpoint>`
 
 ---
 
@@ -94,7 +93,7 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 
 **Goal:** A filled-in results table and an answer to the research question.
 
-- [ ] Run the base model on all 500 problems (Arm 0) and compare with 15.2%
-- [ ] Compute average answer length for every arm with `experiment/answer_length.py`
+- [ ] `experiment/eval_arm.sh arm0-base-500 base 500 2048` and compare with 15.2%
+- [ ] Collect accuracy, length and cut-off rate for every arm from the `eval_arm.sh` summaries
 - [ ] Fill in `experiment/results.md`: accuracy, length, train time, peak memory
 - [ ] Write the conclusion: C vs A, C−A vs B−base, and answer length A vs C
