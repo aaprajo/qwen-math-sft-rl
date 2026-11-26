@@ -78,3 +78,4 @@ Outputs, per script (`SCRIPT_NAME = Path(__file__).stem`):
 - **Basic GRPO is unstable past ~50 steps** (RUN_PLAN, from the repo): deliberate limit of the method.
 - **Arm C uses `--kl_coeff 0.0` by default**; confirm whether to keep it (RUN_PLAN says check `--help`).
 - `../_to_delete/reasoning-from-scratch-broken` sits next to the repo: an older copy, not part of it.
+- **`nohup` is not enough for long runs**: two runs (Phase 5 SFT at step 2,500, Phase 6 eval at problem 126) were killed by a signal with no error, most likely when a session closed. Start long jobs in their own session: `nohup perl -MPOSIX=setsid -e 'setsid() or die; exec @ARGV' caffeinate -i ... < /dev/null &`.
