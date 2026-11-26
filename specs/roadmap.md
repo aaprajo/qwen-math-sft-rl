@@ -73,9 +73,11 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 
 **Goal:** 50-step GRPO from the base model, evaluated.
 
-- [ ] 10-step check of RUN_PLAN's 4×512 with `RUN_MPS_GRAD_CKPT=1 RUN_MPS_PAD_TO=128` (the Phase 5 fixes); fall back to 4×256 if it OOMs
-- [ ] `uv run ../../experiment/run_mps.py rlvr_grpo_original_no_kl.py --steps 50 --num_rollouts 4 --max_new_tokens <512|256>` with those env vars; restore `logs/` from git afterwards
-- [ ] `experiment/eval_arm.sh armB-rl-500 base 500 2048 <step 50 checkpoint>`; log time and memory
+- [x] 10-step check of RUN_PLAN's 4×512 with `RUN_MPS_GRAD_CKPT=1 RUN_MPS_PAD_TO=128` (the Phase 5 fixes); fall back to 4×256 if it OOMs
+  - Covered by the dry run (4×512 fit, driver 23.6 GB); the full run used 4×512
+- [x] `uv run ../../experiment/run_mps.py rlvr_grpo_original_no_kl.py --steps 50 --num_rollouts 4 --max_new_tokens <512|256>` with those env vars; restore `logs/` from git afterwards
+- [x] `experiment/eval_arm.sh armB-rl-500 base 500 2048 <step 50 checkpoint>`; log time and memory
+  - Done 2026-11-25: **46.0% on 500** (610 tokens, 8.4% cut off), 49.0% on the first 100; training 25.3 min, peak tensor 8.30 GB
 
 ---
 
