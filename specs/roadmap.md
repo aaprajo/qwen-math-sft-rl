@@ -85,11 +85,15 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 
 **Goal:** 50-step GRPO with format reward, starting from the Arm A checkpoint.
 
-- [ ] Memory check first: 4×512 OOMs on MPS for the base model (Phase 4) and the SFT model answers longer; test 10 steps at 4×512 (with the Phase 5 env vars), then 4×384 and 2×512, pick the setting that fits, and log the trade-off
-- [ ] `uv run 7_6_plus_format_reward.py --help`; decide on `--kl_coeff` and format-reward settings and log them
-- [ ] `uv run ../../experiment/run_mps.py 7_6_plus_format_reward.py --steps 50 <rollout settings from the memory check> --checkpoint_path <Arm A epoch1>.pth`
-- [ ] If the reward stays near zero (cut-off rollouts), log it: a longer budget does not fit in 24 GB with this script
-- [ ] `experiment/eval_arm.sh armC-sft-rl-500 reasoning 500 4096 <step 50 checkpoint>`
+- [x] Memory check first: 4×512 OOMs on MPS for the base model (Phase 4) and the SFT model answers longer; test 10 steps at 4×512 (with the Phase 5 env vars), then 4×384 and 2×512, pick the setting that fits, and log the trade-off
+  - From the dry run: 4×512 SIGKILLed (swap filled the disk), 4×384 fits (driver 22.5 GB in the full run); used 4×384
+- [x] `uv run 7_6_plus_format_reward.py --help`; decide on `--kl_coeff` and format-reward settings and log them
+  - Kept defaults: `--kl_coeff 0.0` (matches Arm B), `--clip_eps 10`, format weight 1.0, `--inner_epochs 1` (so the clipped loss equals Arm B's)
+- [x] `uv run ../../experiment/run_mps.py 7_6_plus_format_reward.py --steps 50 <rollout settings from the memory check> --checkpoint_path <Arm A epoch1>.pth`
+- [x] If the reward stays near zero (cut-off rollouts), log it: a longer budget does not fit in 24 GB with this script
+  - Not near zero: correctness 0.25 → 0.62 (steps 31–40), format 0.30 → 0.70; most rollouts still hit 384 tokens
+- [x] `experiment/eval_arm.sh armC-sft-rl-500 reasoning 500 4096 <step 50 checkpoint>`
+  - Done 2026-11-26: **43.0% on 500** (1,447 tokens, 16.4% cut off), 53.0% on the first 100. The full run was killed at 3 h (problem 196); finished with `experiment/eval_chunks.sh`
 
 ---
 
@@ -98,7 +102,7 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 **Goal:** A filled-in results table and an answer to the research question.
 
 - [ ] `experiment/eval_arm.sh arm0-base-500 base 500 2048` and compare with 15.2%
-- [ ] `experiment/eval_arm.sh armA-sft-500 reasoning 500 4096 experiment/train/armA-sft-epoch1.pth` (deferred from Phase 6)
+- [ ] `armA-sft-500` (deferred from Phase 6): ~12 h, so run in chunks under 3 h with `experiment/eval_chunks.sh` (pass an empty partial file)
 - [ ] Collect accuracy, length and cut-off rate for every arm from the `eval_arm.sh` summaries
 - [ ] Fill in `experiment/results.md`: accuracy, length, train time, peak memory
 - [ ] Write the conclusion: C vs A, C−A vs B−base, and answer length A vs C
