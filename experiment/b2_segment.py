@@ -83,6 +83,31 @@ def main():
 
     book.compute_grpo_loss_plus_kl = loss_fn
 
+    # Same log-probs as the book's answer_token_logprobs, with every [length, vocab] op on a length
+    # padded to a multiple of PAD. The book slices logits to each answer's exact length first, so
+    # log_softmax/gather/entropy ran on a new shape for nearly every rollout and MPS kept memory per
+    # shape (attempt 2's segment 11-15 was killed twice at 21.7 GB with ~11 GB of real tensors).
+    # Padding goes after the sequence and attention is causal, so the real rows are unchanged; the
+    # padded rows are dropped before anything is returned.
+    pad = int(os.environ.get("RUN_MPS_PAD_TO", "128")) or 128
+
+    def answer_token_logprobs(model, token_ids, prompt_len, return_entropy=False):
+        n = token_ids.numel()
+        m = -(-n // pad) * pad
+        ids = torch.cat([token_ids, token_ids.new_zeros(m - n)])
+        logits = model(ids.unsqueeze(0)).squeeze(0).float()  # [m, vocab]
+        logprobs = torch.log_softmax(logits, dim=-1)
+        targets = torch.cat([ids[1:], ids.new_zeros(1)])  # row i predicts token i + 1
+        selected = logprobs.gather(1, targets.unsqueeze(-1)).squeeze(-1)[prompt_len - 1 : n - 1]
+        if not return_entropy:
+            return selected
+        if n - prompt_len <= 0:  # the model emitted EOS at once (book's safeguard)
+            return selected, logprobs.new_tensor(0.0)
+        step_entropy = -torch.sum(torch.exp(logprobs) * logprobs, dim=-1)  # [m]
+        return selected, torch.mean(step_entropy[prompt_len - 1 : n - 1])
+
+    book.answer_token_logprobs = answer_token_logprobs
+
     # Global step numbers in the logs; sample logs at global multiples of 10.
     orig_samples, orig_metrics = book.append_sample_logs, book.append_step_metrics
     book.append_sample_logs = lambda *a, **k: None
