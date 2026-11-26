@@ -116,11 +116,13 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 
 **Why:** 27 of Arm B's 50 steps had all four rollouts score the same and taught nothing. `olmo3_style.py` adds the Olmo 3 / DAPO / Dr. GRPO fixes: (1) zero-gradient filtering and (2) active sampling (retry the next problem, up to 8 tries, until the group's rewards differ), (3) token-level loss, (4) no KL, (5) clip-higher (ε low 0.2, high 10), (6) truncated importance sampling, (7) no standard-deviation normalization; and 2 inner epochs (each rollout group used for two updates). Same base model, base tokenizer, plain prompt, correctness-only reward as Arm B, so B2 − B isolates the algorithm. See the research notes from 2026-11-26 (DAPO, Dr. GRPO, Olmo 3).
 
-- [ ] Read `olmo3_style.py --help` and the code; log the defaults kept and any changed (`--num_rollouts` 8 → 4, `--max_new_tokens` 512 to match Arm B)
-- [ ] Memory and time check: 5 steps at 4×512 with `RUN_MPS_GRAD_CKPT=1 RUN_MPS_PAD_TO=128` (it keeps an old-model copy like Arm C, which needed 4×384); fall back to 4×384 and log the deviation. Active sampling can cost up to 8 rollout groups per step: estimate the 50-step time, keep each process under ~2.5 h (3-hour kill)
-- [ ] `run_mps.py olmo3_style.py --steps 50 --num_rollouts 4 --max_new_tokens <512|384>` from the base model, detached in its own session; move logs and the step-50 checkpoint to `experiment/train/armB2-*` (attempt 1 was killed at step 25 by memory growth and swap; attempt 2 runs in 5-step segments via `experiment/phase10_segments.sh`)
-- [ ] Log per step: reward, how many active-sampling retries, zero-gradient steps skipped, problems seen, response length, policy ratio
-- [ ] `experiment/eval_arm.sh armB2-500 base 500 2048 <step 50 checkpoint>` (~2 h, under the 3-hour limit; run as two chunks with `eval_chunks.sh`); compare with Arm B on all 500 and per problem (McNemar) and by MATH level
-- [ ] Add Arm B2 to `experiment/results.md` (its own row: same budget in steps, but more rollouts and problems per step)
+- [x] Read `olmo3_style.py --help` and the code; log the defaults kept and any changed (`--num_rollouts` 8 → 4, `--max_new_tokens` 512 to match Arm B)
+- [x] Memory and time check: 5 steps at 4×512 with `RUN_MPS_GRAD_CKPT=1 RUN_MPS_PAD_TO=128` (it keeps an old-model copy like Arm C, which needed 4×384); fall back to 4×384 and log the deviation. Active sampling can cost up to 8 rollout groups per step: estimate the 50-step time, keep each process under ~2.5 h (3-hour kill)
+- [x] `run_mps.py olmo3_style.py --steps 50 --num_rollouts 4 --max_new_tokens <512|384>` from the base model, detached in its own session; move logs and the step-50 checkpoint to `experiment/train/armB2-*` (attempt 1 was killed at step 25 by memory growth and swap; attempt 2 runs in 5-step segments via `experiment/phase10_segments.sh`)
+- [x] Log per step (retries per step are not logged by the script; dead steps 1 of 50 vs Arm B 27): reward, how many active-sampling retries, zero-gradient steps skipped, problems seen, response length, policy ratio
+- [x] `experiment/eval_arm.sh armB2-500 base 500 2048 <step 50 checkpoint>` (~2 h, under the 3-hour limit; run as two chunks with `eval_chunks.sh`); compare with Arm B on all 500 and per problem (McNemar) and by MATH level
+- [x] Add Arm B2 to `experiment/results.md` (its own row: same budget in steps, but more rollouts and problems per step)
+
+**Result:** 43.4% on MATH-500 vs Arm B 46.0% (McNemar p = 0.22): no gain at this budget, at 6× the training time. See `experiment/results.md`.
 
 **Later candidates (not scheduled):** C2 (Arm C with DAPO overlong filtering or soft overlong penalty and a conditional or GDPO format reward, needs a script in `experiment/`); B-random (Arm B with random rewards, a spurious-reward control).
