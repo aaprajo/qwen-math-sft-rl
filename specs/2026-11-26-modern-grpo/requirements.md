@@ -44,3 +44,19 @@
 - `specs/mission.md`, `specs/tech-stack.md` (GRPO memory, 3-hour kill, run detachment).
 - Arm B: 46.0% on 500, 25 min, 27/50 zero-signal steps (`experiment/results.md`).
 - Research notes, 2026-11-26: DAPO (2503.14476), Dr. GRPO (2503.20783), Olmo 3 (2512.13961).
+
+## Amendment (2026-11-26, after attempt 1)
+- **5-step segments, one process each** (`experiment/b2_segment.py`, driven by
+  `experiment/phase10_segments.sh`). Attempt 1 ran as one process: MPS memory grew from 21 GB to 26 GB
+  by step 8 (the per-shape leak; retries and two groups per step mean many more shapes than Arm B),
+  the Mac swapped until the disk was full, and the job was killed at step 25 after 92 min. Its steps
+  averaged 214 s, so a 50-step process would also have reached the 3-hour kill.
+- **Same training otherwise:** the book's `train_rlvr_grpo` with the script's defaults; the segment
+  gets `math_data[start:]`, so global step k still uses training problem k (plus the next ones on
+  retries); weights and AdamW state carry over. Only the random stream differs (seed 42 + start).
+  Verified: step 1 reproduces attempt 1's step 1 exactly; a 1-step resume restores AdamW state.
+- **Extra safety:** MPS cache freed after every sampled group; `PYTORCH_MPS_HIGH_WATERMARK_RATIO=1.3`
+  (about 23 GB) so a runaway segment fails with an out-of-memory error instead of swapping the
+  disk full. A failed segment is retried once from the previous segment's state.
+- **Eval in two chunks** (`eval_chunks.sh … - 0 250 500`): Arm B's 500 run took 123 min, and B2 may
+  write longer answers.
