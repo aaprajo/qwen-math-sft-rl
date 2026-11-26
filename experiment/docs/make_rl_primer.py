@@ -473,11 +473,18 @@ table([
     ["0. Base", "18.0%", "15.2% (author)", "87 tokens", "1%"],
     ["A. SFT", "50.0%", "Phase 9 (author: 45.0%)", "2,008 tokens", "34% (at 4,096)"],
     ["B. RL only", "49.0%", "46.0%", "610 tokens", "8.4% (at 2,048)"],
-    ["C. SFT → RL", "running", "running", "–", "–"],
+    ["C. SFT → RL", "53.0%", "running", "1,285 tokens", "13% (at 4,096)"],
 ], [30 * mm, 32 * mm, 42 * mm, 34 * mm, 36 * mm])
 P("Evaluation is greedy (no sampling), so it is deterministic: rerunning gives identical answers. "
   "Fifty GRPO steps from the base model, with no teacher data and 25 minutes of training, match a "
   "208-minute SFT run on the first 100 problems while writing answers about a quarter as long.")
+P("Adding 50 RL steps on top of SFT (Arm C) moved the first 100 problems from 50% to 53%, within the "
+  "±5-point noise, but it changed <i>how</i> the model answers much more clearly: average length fell from "
+  "2,008 to 1,285 tokens and answers cut off at the 4,096-token limit fell from 34% to 13%. That is the "
+  "384-token training cap from section 7 at work: RL taught the SFT model to finish its reasoning sooner. "
+  "Per problem, A and C both solved 41; 9 were solved only by A and 12 only by C, so RL reshuffled which "
+  "problems succeed as well as adding a few. Across A, B and C, 67 of the 100 problems were solved by at "
+  "least one arm.")
 
 # ------------------------------------------------------------------ 10
 P("10. Caveats and limits", h1)
