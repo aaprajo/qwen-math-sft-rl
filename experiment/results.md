@@ -9,7 +9,7 @@ paths below point to them on this machine.
 |---|---|---|---|---|---|
 | 0. Base | | 15.2% | | – | |
 | A. SFT | 50.0% (first 100; 500 in Phase 9) | 45.0% | 2,008 tokens (34% cut off) | 208 min (1 epoch, 5,733 steps) | 7.33 GB |
-| B. RL only | | – | | | |
+| B. RL only | 46.0% (49.0% on first 100) | – | 610 tokens (8.4% cut off) | 25.3 min (50 steps, 4×512) | 8.30 GB |
 | C. SFT → RL | | – | | | |
 
 ## How numbers are measured
@@ -61,3 +61,4 @@ paths below point to them on this machine.
 | 2026-11-25 | 6 / Arm A | `armA-sft-500` relaunched with `perl -MPOSIX=setsid` at 19:05 | all 500 | – | **Stopped at problem 3 by choice** (user: SFT's gain over base is shown, move on to RL); 500-problem SFT eval deferred to Phase 9. Phase 6 closed on the 100-problem result: 50.0% vs base 18.0% on the same problems |
 | 2026-11-25 | 7 / Arm B | `experiment/phase7.sh` (detached, own session): `RUN_MPS_GRAD_CKPT=1 RUN_MPS_PAD_TO=128 run_mps.py rlvr_grpo_original_no_kl.py --steps 50 --num_rollouts 4 --max_new_tokens 512 --show_eta` | RUN_PLAN's 4×512, 50 steps, seed 42 | `experiment/train/armB-rl{.log,-memtrace.csv,-logs/,-step50.pth}` | **OK**, 19:07 → 19:33: 25.3 min (≈30 s/step); peak tensor 8.30 GB, driver 23.55 GB. Mean reward per 10 steps 0.18 → 0.53 → 0.68 → 0.80 → 0.60; rollout length 251 → 335 tokens |
 | 2026-11-25 | 7 / Arm B | `experiment/eval_arm.sh armB-rl-100 base 100 2048 experiment/train/armB-rl-step50.pth` | first 100 problems | `experiment/evals/armB-rl-100.{jsonl,log}` | **49.0% (49/100)**, avg 540 tokens, 7% cut off at 2,048; eval 21.2 min; peak tensor 1.75 GB. Same 100 problems: base 18.0%, SFT 50.0% |
+| 2026-11-25 | 7 / Arm B | `experiment/eval_arm.sh armB-rl-500 base 500 2048 experiment/train/armB-rl-step50.pth` | all 500 | `experiment/evals/armB-rl-500.{jsonl,log}` | **46.0% (230/500)**, avg 610 tokens, 8.4% cut off at 2,048; eval 123.1 min; peak tensor 1.77 GB. First 100 records identical to `armB-rl-100` (100/100). Author's base 15.2% on 500 → +30.8 pts from 50 GRPO steps |
