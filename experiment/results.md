@@ -10,7 +10,7 @@ paths below point to them on this machine.
 | 0. Base | | 15.2% | | – | |
 | A. SFT | 50.0% (first 100; 500 in Phase 9) | 45.0% | 2,008 tokens (34% cut off) | 208 min (1 epoch, 5,733 steps) | 7.33 GB |
 | B. RL only | 46.0% (49.0% on first 100) | – | 610 tokens (8.4% cut off) | 25.3 min (50 steps, 4×512) | 8.30 GB |
-| B2. Modern GRPO (olmo3_style) | 43.4% (50.0% on first 100) | – | 528 tokens (7.8% cut off) | 149 min (50 steps, 4×512, 2 inner epochs, active sampling) | 22.1 GB |
+| B2. Modern GRPO (olmo3_style) | 43.4% (50.0% on first 100) | – | 528 tokens (7.8% cut off) | 149 min (50 steps, 4×512, 2 inner epochs, active sampling) | 10.8 GB (driver 22.1 GB) |
 | C. SFT → RL | 43.0% (53.0% on first 100) | – | 1,447 tokens (16.4% cut off) | 208 min SFT + 34.0 min RL (50 steps, 4×384) | 9.52 GB |
 
 ## How numbers are measured
