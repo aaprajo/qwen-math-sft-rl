@@ -62,8 +62,10 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 
 **Goal:** Check Arm A against the author's 45.0%.
 
-- [ ] `experiment/eval_arm.sh armA-sft-100 reasoning 100 4096 <epoch1 checkpoint>`, then the same with `armA-sft-500 ... 500`
-- [ ] If far below 45.0%, evaluate the reference checkpoint from `rasbt/qwen3-from-scratch-distill-checkpoints` to separate training from eval problems
+- [x] `experiment/eval_arm.sh armA-sft-100 reasoning 100 4096 <epoch1 checkpoint>`, then the same with `armA-sft-500 ... 500`
+  - Done 2026-11-25: **50.0% on the first 100** (2,008 tokens, 34% cut off). The 500 run was killed at problem 126 (48.8% on 125); a rerun was stopped by the user's choice to move on to RL. The 500-problem SFT eval is deferred to Phase 9 (≈12 h).
+- [x] If far below 45.0%, evaluate the reference checkpoint from `rasbt/qwen3-from-scratch-distill-checkpoints` to separate training from eval problems
+  - Not needed: 50.0% is above the 40% trigger
 
 ---
 
@@ -94,6 +96,7 @@ Source: `../RUN_PLAN.md`, in its suggested order. Book code stays unchanged; new
 **Goal:** A filled-in results table and an answer to the research question.
 
 - [ ] `experiment/eval_arm.sh arm0-base-500 base 500 2048` and compare with 15.2%
+- [ ] `experiment/eval_arm.sh armA-sft-500 reasoning 500 4096 experiment/train/armA-sft-epoch1.pth` (deferred from Phase 6)
 - [ ] Collect accuracy, length and cut-off rate for every arm from the `eval_arm.sh` summaries
 - [ ] Fill in `experiment/results.md`: accuracy, length, train time, peak memory
 - [ ] Write the conclusion: C vs A, C−A vs B−base, and answer length A vs C
