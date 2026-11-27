@@ -1,4 +1,6 @@
-"""Build experiment/docs/code-primer.pdf: every change from the base model to SFT to RL, with code.
+"""Build two PDFs in experiment/docs/:
+  code-primer.pdf  every change from the base model to SFT to RL, with code;
+  sdd-guide.pdf    how the work was organised with spec-driven development, and a playbook for new features.
 
 Needs reportlab (on the system Python, not a project dependency):
     python3 -I experiment/docs/make_code_primer.py <repo root>
@@ -24,6 +26,7 @@ from reportlab.platypus import (
 
 ROOT = Path(sys.argv[1])
 OUT = ROOT / "experiment/docs/code-primer.pdf"
+OUT_SDD = ROOT / "experiment/docs/sdd-guide.pdf"
 SUP = "/System/Library/Fonts/Supplemental/"
 for name, f in [("Arial", "Arial.ttf"), ("Arial-Bold", "Arial Bold.ttf"), ("Arial-Italic", "Arial Italic.ttf"),
                 ("Arial-BoldItalic", "Arial Bold Italic.ttf"), ("Mono", "Courier New.ttf"),
@@ -171,14 +174,16 @@ def pipeline():
     S.append(d)
 
 
-def on_page(canvas, doc):
-    canvas.saveState()
-    canvas.setFont("Arial", 7.5)
-    canvas.setFillColor(MUTED)
-    if doc.page > 1:
-        canvas.drawString(18 * mm, 10 * mm, "Code primer · from base to SFT to RL on Qwen3 0.6B")
-        canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"{doc.page}")
-    canvas.restoreState()
+def footer(text):
+    def on_page(canvas, doc):
+        canvas.saveState()
+        canvas.setFont("Arial", 7.5)
+        canvas.setFillColor(MUTED)
+        if doc.page > 1:
+            canvas.drawString(18 * mm, 10 * mm, text)
+            canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"{doc.page}")
+        canvas.restoreState()
+    return on_page
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -214,11 +219,11 @@ table([
     ["6. Modern GRPO (Arm B2)", "Active sampling, token-level loss, clip-higher, inner epochs"],
     ["7. Running it on a Mac", "The wrapper, gradient checkpointing, length bucketing, chunks, segments"],
     ["8. Measuring and results", "Cut-off rate, paired tests, the results and what they teach"],
-    ["9. Spec-driven development", "What SDD brought, the files it created, and excerpts of each"],
-    ["10. Playbook", "How to add a new feature or arm, step by step"],
     ["Appendix", "Every command, and a glossary"],
 ], [0.28, 0.72])
-P("Companion documents: " + C("experiment/docs/rl-primer.pdf") + " explains the GRPO method in depth; "
+P("Companion documents: " + C("experiment/docs/sdd-guide.pdf") + " shows how the work was planned and "
+  "checked with spec-driven development, with a playbook for adding features; "
+  + C("experiment/docs/rl-primer.pdf") + " explains the GRPO method in depth; "
   + C("experiment/results.md") + " logs every run; " + C("specs/") + " holds the plan for each phase.", small)
 
 # ----------------------------------------------------------------------------------------------------------
@@ -1099,12 +1104,44 @@ P("Limits: one run and one seed per arm; a very small RL budget; different token
   "and base-tokenizer arms; and the author's numbers standing in for base and Arm A on all 500.", small)
 
 # ----------------------------------------------------------------------------------------------------------
-# Part 9: Spec-driven development
+# The SDD guide (a separate PDF): title page, Part 1 spec-driven development, Part 2 playbook
 # ----------------------------------------------------------------------------------------------------------
-chapter("PART 9", "Spec-driven development: how the work was organised")
-P("Every change in this primer was planned, made and checked through <b>spec-driven development</b> (SDD): "
+MAIN, S = S, []
+S.append(Spacer(1, 40 * mm))
+P("Spec-driven development with Claude Code", title)
+P("What it brought to a machine-learning experiment, the files it uses, and a playbook for adding "
+  "features", subtitle)
+S.append(Spacer(1, 6 * mm))
+P("<b>Anand Joglekar</b>", ParagraphStyle("author2", parent=body, fontSize=13, leading=17, spaceAfter=2))
+P("Created with the help of Claude Code · November 2026", small)
+S.append(Spacer(1, 8 * mm))
+P("<b>The experiment.</b> The project behind this guide compared ways of teaching a small language model, "
+  "Qwen3 0.6B, to solve competition math: supervised fine-tuning on a bigger model's worked solutions (SFT), "
+  "reinforcement learning on its own graded answers (RL, with the GRPO algorithm), and both in sequence. "
+  "The code came from Sebastian Raschka's <i>Build a Reasoning Model (From Scratch)</i>, which was never "
+  "edited, and everything ran on a 24 GB Mac mini over ten roadmap phases and several Claude Code sessions. "
+  "Each trained model is called an <b>arm</b>:")
+table([
+    ["Arm", "How it is trained", "MATH-500 accuracy"],
+    ["0. Base", "Not trained: the reference point", "15.2% (book author's run)"],
+    ["A. SFT", "Imitates 5,733 worked solutions from a bigger model", "45.0% (book author's run)"],
+    ["B. RL", "50 steps of GRPO on its own graded answers", "46.0%"],
+    ["B2. Modern RL", "Like B, with newer GRPO fixes", "43.4%"],
+    ["C. SFT → RL", "Arm A, then 50 steps of GRPO", "43.0%"],
+], [0.2, 0.5, 0.3])
+P("<b>This guide</b> is about how the work was organised, not the machine learning. Part 1 shows what "
+  "spec-driven development (SDD) brought to the project and the files it created, with excerpts. Part 2 is a "
+  "playbook: what to do, and what to ask Claude Code, to add a new feature or experiment. The same approach "
+  "fits any engineering or data-science project whose work comes in steps that each need a plan, a check "
+  "and a record.")
+P("Companion document: " + C("experiment/docs/code-primer.pdf") + " walks through every code change from "
+  "the base model to SFT to RL, and the changes needed to run it on a Mac.", small)
+
+chapter("PART 1", "Spec-driven development: how the work was organised")
+P("Every change in this experiment was planned, made and checked through <b>spec-driven development</b> (SDD): "
   "before any code or run, a short written spec says what a piece of work does, how it will be done and how "
-  "to tell it worked. The setup follows DeepLearning.AI's SDD recipe in two layers.")
+  "to tell it worked. The setup follows DeepLearning.AI's SDD recipe: a constitution written once, a "
+  "feature spec for every phase, and a record kept as the work happens.")
 table([
     ["Layer", "Files", "Written", "Purpose"],
     ["The constitution", "specs/mission.md, specs/tech-stack.md, specs/roadmap.md, AGENTS.md, the "
@@ -1116,7 +1153,7 @@ table([
      "settings, outputs and numbers"],
 ], [0.17, 0.34, 0.2, 0.29])
 
-H("9.1 What SDD brought to this experiment")
+H("1.1 What SDD brought to this experiment")
 P("Each benefit below points to something that actually happened in this project.")
 table([
     ["Benefit", "What happened here"],
@@ -1125,13 +1162,13 @@ table([
      "the scripts' defaults (2 epochs, lr 5e-6, 8 rollouts) differ from the plan. All three were handled "
      "before they could spoil a result."],
     ["<b>Constraints that held</b>", "“Book code is read-only” in mission.md and AGENTS.md is why "
-     "every Mac fix became a tested wrapper (Part 7), and why SFT and base numbers stay comparable with "
+     "every Mac fix became a tested wrapper (code primer, Part 7), and why SFT and base numbers stay comparable with "
      "the author's."],
     ["<b>Done means checked</b>", "Each validation.md names the numbers to expect. Phase 6 set a trigger "
      "(below 40%, evaluate the author's checkpoint); Phase 10 required the policy ratio to differ from 1, "
      "which confirmed the clip was live."],
     ["<b>Every number is traceable</b>", "results.md logs command, settings, outputs and notes for every run, "
-     "including the failures, so any figure in this primer can be traced to its .jsonl file."],
+     "including the failures, so any figure in either document can be traced to its .jsonl file."],
     ["<b>Memory across sessions</b>", "The work ran over several Claude Code sessions and context resets. "
      "Each session reads the same specs first, so none had to rediscover the plan, and two sessions could "
      "share the long runs without colliding."],
@@ -1144,7 +1181,7 @@ table([
      "with who decided and when."],
 ], [0.25, 0.75])
 
-H("9.2 The constitution: mission.md")
+H("1.2 The constitution: mission.md")
 P("The mission states the question, the audience and the hard constraints. Everything else is checked "
   "against it.")
 code_block('''
@@ -1166,7 +1203,7 @@ Secondary: does SFT->RL keep SFT's accuracy while shortening answers (fewer cut-
 - Every number traceable to a command, checkpoint file and eval `.jsonl` file.
 ''', "specs/mission.md (excerpt)")
 
-H("9.3 The constitution: tech-stack.md")
+H("1.3 The constitution: tech-stack.md")
 P("Derived from the code, not from memory: which script each arm uses, its defaults, where it writes, and "
   "a <b>Gaps</b> list that grew as the runs found new problems.")
 code_block('''
@@ -1184,7 +1221,7 @@ code_block('''
 - **`distill.py` saves only at the end of an epoch and cannot resume**; a run killed mid-epoch is lost.
 ''', "specs/tech-stack.md (excerpt)")
 
-H("9.4 The constitution: roadmap.md")
+H("1.4 The constitution: roadmap.md")
 P("Phases small enough for one session, each with a goal, a reason and checkboxes. A phase is done when "
   "every box is checked; results and decisions are written back into it.")
 code_block('''
@@ -1207,7 +1244,7 @@ code_block('''
 **Later candidates (not scheduled):** C2 (...); B-random (Arm B with random rewards, ...).
 ''', "specs/roadmap.md (excerpt)")
 
-H("9.5 The rules for every agent: AGENTS.md")
+H("1.5 The rules for every agent: AGENTS.md")
 code_block('''
 1. Read `specs/mission.md`, `specs/tech-stack.md` and `specs/roadmap.md`.
 2. Work on one roadmap phase per branch (`phase-<N>-<kebab-name>`). Feature specs go in
@@ -1219,7 +1256,7 @@ code_block('''
 5. When a phase is done, check its boxes in `specs/roadmap.md` and commit the phase on its branch.
 ''', "AGENTS.md (the numbered rules)")
 
-H("9.6 The feature-spec skill")
+H("1.6 The feature-spec skill")
 P("A Claude Code skill in " + C(".claude/skills/feature-spec/SKILL.md") + " turns the next roadmap phase "
   "into a spec the same way every time. Its key steps:")
 code_block('''
@@ -1239,7 +1276,7 @@ After the spec: implement in a fresh session, validate against `validation.md`, 
 boxes in `specs/roadmap.md`, commit on the phase branch, merge, delete the branch.
 ''', ".claude/skills/feature-spec/SKILL.md (excerpt)")
 
-H("9.7 A feature spec: Phase 10's three files")
+H("1.7 A feature spec: Phase 10's three files")
 P("<b>requirements.md</b> fixes scope and records each decision with its reason, including what the "
   "script changes compared with the previous arm, read from the code:")
 code_block('''
@@ -1282,7 +1319,7 @@ Arm B2 trained 50 steps, evaluated on 500, compared with Arm B, logged; Phase 10
 committed and merged.
 ''', "specs/2026-11-26-modern-grpo/validation.md (excerpt)")
 
-H("9.8 The record: results.md and git")
+H("1.8 The record: results.md and git")
 P("The run log has one row per run, failures included, with the same columns every time:")
 code_block('''
 | Date | Phase / Arm | Command | Settings | Outputs | Notes |
@@ -1305,9 +1342,9 @@ takeaway("SDD here is not ceremony: it is a small set of plain text files that a
          "each change and the evidence were already written down.")
 
 # ----------------------------------------------------------------------------------------------------------
-# Part 10: Playbook
+# SDD guide, Part 2: playbook
 # ----------------------------------------------------------------------------------------------------------
-chapter("PART 10", "Playbook: adding a new feature or arm")
+chapter("PART 2", "Playbook: adding a new feature or arm")
 P("This is what to do, and what to ask Claude Code, to add something new: a new arm such as C2, a new "
   "measurement, or a new analysis. The example throughout is <b>Arm C2</b>: Arm C with a penalty for overlong "
   "answers and a format reward that counts only when the answer is correct.")
@@ -1330,7 +1367,7 @@ table([
      "specs/tech-stack.md"],
 ], [0.12, 0.32, 0.34, 0.22])
 
-H("10.1 Step 1: a roadmap entry")
+H("2.1 Step 1: a roadmap entry")
 P("A good phase has one goal, a reason grounded in an earlier result, and checkboxes that each name a "
   "command or file. Keep it to one focused session; split anything bigger.")
 code_block('''
@@ -1349,7 +1386,7 @@ RL on top of SFT add accuracy (Arm C: 43.0%, 16.4% cut off).
 - [ ] Add Arm C2 to `experiment/results.md`
 ''', "An example entry to add to specs/roadmap.md")
 
-H("10.2 Step 2: answering the three questions well")
+H("2.2 Step 2: answering the three questions well")
 table([
     ["Question", "A strong answer for C2"],
     ["Scope", "In: the reward wrapper, 50 steps, a 500-problem eval, a comparison with Arm C. Out: tuning "
@@ -1361,9 +1398,9 @@ table([
 P("Changing one thing at a time against an existing arm is what makes a result interpretable: C2 keeps "
   "everything from Arm C except the reward.")
 
-H("10.3 The rules to keep")
+H("2.3 The rules to keep")
 B([
-    "<b>Never edit book code.</b> Wrap it (Part 7.1) and prove the wrapper is equivalent with a small test.",
+    "<b>Never edit book code.</b> Wrap it (code primer, Part 7.1) and prove the wrapper is equivalent with a small test.",
     "<b>Check small before running big.</b> A 5-step or 20-problem run first: memory, time per step, "
     "and whether the outputs land where expected.",
     "<b>Assume a 3-hour limit.</b> Split anything longer into chunks or segments.",
@@ -1374,7 +1411,7 @@ B([
     "<b>Report with a paired test.</b> On 500 problems, a gap under about 4 points is noise.",
 ])
 
-H("10.4 Prompts that work")
+H("2.4 Prompts that work")
 table([
     ["To", "Say"],
     ["Add work", "“Add a phase to the roadmap to carry out the C2 experiment”"],
@@ -1387,6 +1424,8 @@ table([
 takeaway("The playbook is the loop this whole experiment followed for every phase: write down what and why, agree "
          "on how to tell it worked, build and check small, run, record, close. The specs keep that loop "
          "repeatable whoever, or whichever session, does the work.")
+
+SDD, S = S, MAIN
 
 # ----------------------------------------------------------------------------------------------------------
 # Appendix
@@ -1443,5 +1482,13 @@ table([
 doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=18 * mm,
                         bottomMargin=18 * mm, title="From base to SFT to RL: a code primer",
                         author="Anand Joglekar", creator="Created with the help of Claude Code")
+on_page = footer("Code primer · from base to SFT to RL on Qwen3 0.6B")
 doc.build(S, onFirstPage=on_page, onLaterPages=on_page)
 print(OUT)
+
+doc = SimpleDocTemplate(str(OUT_SDD), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=18 * mm,
+                        bottomMargin=18 * mm, title="Spec-driven development with Claude Code",
+                        author="Anand Joglekar", creator="Created with the help of Claude Code")
+on_page = footer("Spec-driven development with Claude Code · a guide and playbook")
+doc.build(SDD, onFirstPage=on_page, onLaterPages=on_page)
+print(OUT_SDD)
