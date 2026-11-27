@@ -1,0 +1,12 @@
+<section id="memory" class="dark">
+<p class="eyebrow">THE HARD PART</p>
+<h2 style="width:1500px;">24 GB and a 3-hour limit shaped every run</h2>
+<div class="cards" style="gap:24px;">
+<div class="card"><p class="tag">SFT OUT OF MEMORY</p><p class="body">Crashed four times: attention kept every layer’s scores, and the Mac GPU leaked memory for each new sequence length. Fixed with gradient checkpointing and padding lengths to multiples of 128.</p></div>
+<div class="card"><p class="tag">THE 3-HOUR KILL</p><p class="body">Something on this Mac kills any job at about 3 hours. Two 500-problem evals died, at problems 126 and 196. Long evals now run in chunks, which give identical answers.</p></div>
+<div class="card"><p class="tag">ARM B2 SWAP</p><p class="body">Modern GRPO grew to 26 GB, swapped the disk full and died at step 25. Fixed with 5-step segments and padding in the log-prob step too, checked bit-identical.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lede">No book code changed: every fix lives in a wrapper in experiment/.</p>
+<aside>The leak showed up in a memory trace: driver memory grew from 7 GB to 30 GB in 75 steps while tensors stayed around 6 GB. A small four-layer repro confirmed that varying sequence lengths cause it. Arm B2 hit the same leak in a place the first fix didn't cover: the book's log-prob function runs on each answer's exact length. Every fix was checked to give the same numbers as the unmodified code.</aside>
+</section>

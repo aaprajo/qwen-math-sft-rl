@@ -1,0 +1,12 @@
+<section id="sofar" class="alt">
+<p class="eyebrow">MEASURED SO FAR</p>
+<h2>First numbers from the smoke tests</h2>
+<div class="cards">
+<div class="card"><p class="big">18.0%</p><p class="body">Base model on 100 problems. The author reports 15.2% on all 500.</p></div>
+<div class="card accent"><p class="big warm">≈5 s</p><p class="body">Per GRPO step at 4 rollouts × 256 tokens, so 50 steps take about 5 minutes.</p></div>
+<div class="card"><p class="big">2.2 s</p><p class="body">Per SFT step, so a full epoch of 5,733 steps takes about 3.5 hours.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="small">Only 5,758 of the 12,000 teacher examples fit in 2,048 tokens; the longer ones are dropped from training.</p>
+<aside>The baseline matches the author closely enough to trust the evaluation pipeline. Training speed decided the schedule: RL runs take minutes, but one SFT epoch has to run overnight.</aside>
+</section>

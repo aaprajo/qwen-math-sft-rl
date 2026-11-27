@@ -1,0 +1,13 @@
+<section id="dryrun">
+<p class="eyebrow">BEFORE THE LONG RUNS</p>
+<h2>A dry run of the whole pipeline</h2>
+<p class="small" style="margin-top:24px; width:1400px;">A 15-minute SFT checkpoint on 900 examples drove Phases 6–9 end to end at small sizes: 20 problems per eval, 50 RL steps. Nothing from it counts as a result.</p>
+<table class="plan">
+<tr><th style="width:42%;">Stage</th><th>Outcome</th></tr>
+<tr><td>Dev SFT, 647 steps</td><td class="done">Validation loss 0.47 → 0.36</td></tr>
+<tr><td>Arm A dev eval, 20 problems</td><td class="done">9 of 20 correct, 1,349 tokens on average, 25% cut off</td></tr>
+<tr><td>Arm B memory check, 4 × 512</td><td class="done">Passed: it crashed out of memory in Phase 4, before the fixes</td></tr>
+<tr><td>Dev evals, 20 problems</td><td class="done">Base 3, Arm B 8, Arm C 7 of 20 correct</td></tr>
+</table>
+<aside>The point of the dry run was to find broken plumbing in an hour instead of after a 3.5-hour training run. The 20-problem numbers are far too noisy to compare arms.</aside>
+</section>

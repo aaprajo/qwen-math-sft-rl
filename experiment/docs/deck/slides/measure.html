@@ -1,0 +1,21 @@
+<section id="measure">
+<p class="eyebrow">HOW IT’S MEASURED</p>
+<h2>Every arm is scored the same way</h2>
+<div style="display:grid; grid-template-columns:1fr 480px; gap:80px; margin-top:48px;">
+<table class="plan" style="margin-top:0; font-size:28px;">
+<tr><th style="width:34%;">Metric</th><th>What it means</th></tr>
+<tr><td>Accuracy</td><td>Share of the 500 MATH-500 problems the book’s answer checker marks correct</td></tr>
+<tr><td>Answer length</td><td>Average tokens per answer</td></tr>
+<tr><td>Cut-off rate</td><td>Answers that hit the token limit before finishing</td></tr>
+<tr><td>Train time</td><td>Wall-clock time of the training run</td></tr>
+<tr><td>Peak memory</td><td>Highest tensor memory on the Mac GPU</td></tr>
+</table>
+<div style="display:flex; flex-direction:column; gap:32px;">
+<p class="small">The author’s numbers are the sanity check:</p>
+<div><p class="big">15.2%</p><p class="small">base model</p></div>
+<div><p class="big warm">45.0%</p><p class="small">after SFT</p></div>
+<p class="small">If Arms 0 and A land near these, the RL numbers can be trusted.</p>
+</div>
+</div>
+<aside>One helper script turns every eval file into a row of the results table, so the four arms are measured by exactly the same code. Every number is traceable to a command, a checkpoint and an eval file.</aside>
+</section>

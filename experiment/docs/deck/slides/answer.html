@@ -1,0 +1,11 @@
+<section id="answer" class="dark">
+<p class="eyebrow">THE ANSWER</p>
+<h2 style="width:1600px;">RL lifted the base model by 31 points, and added nothing on top of SFT</h2>
+<div class="pair">
+<div><p class="small">RL ON THE BASE MODEL (B − BASE)</p><p class="big">+31</p><p class="lede">46.0% vs 15.2% on all 500; 49% vs 18% on the first 100.</p></div>
+<div><p class="small">RL ON THE SFT MODEL (C − A)</p><p class="big warm">≈ 0</p><p class="lede">43.0% vs 45.0% on all 500; 53% vs 50% on the first 100 (p = 0.66).</p></div>
+</div>
+<div class="spacer"></div>
+<p class="footnote">50 RL steps took the base model as far as a full epoch of distillation, in 25 minutes instead of 208.</p>
+<aside>The primary question was whether RL adds more on top of a distilled model than it adds to the base model. Here it is the other way round: RL helps the base model a great deal and the distilled model not measurably. Caveats: one run per arm, a small RL budget of 50 steps with 4 rollouts each, and the author's numbers standing in for base and Arm A on all 500.</aside>
+</section>

@@ -1,0 +1,15 @@
+<section id="headtohead">
+<p class="eyebrow">PROBLEM BY PROBLEM</p>
+<h2>No two trained arms differ reliably</h2>
+<table class="plan" style="font-size:28px; margin-top:48px;">
+<tr><th style="width:22%;">Pair</th><th>Problems</th><th>Both solved</th><th>Only the first</th><th>Only the second</th><th>p (McNemar)</th></tr>
+<tr><td class="key">A vs C</td><td>First 100</td><td>41</td><td>9</td><td>12</td><td>0.66</td></tr>
+<tr><td class="key">A vs B</td><td>First 100</td><td>39</td><td>11</td><td>10</td><td>1.00</td></tr>
+<tr><td class="key">B vs C</td><td>All 500</td><td>169</td><td>61</td><td>46</td><td>0.18</td></tr>
+<tr><td class="key">B vs B2</td><td>All 500</td><td>175</td><td>55</td><td>42</td><td>0.22</td></tr>
+<tr><td class="key">B2 vs C</td><td>All 500</td><td>163</td><td>54</td><td>52</td><td>0.92</td></tr>
+</table>
+<div class="spacer"></div>
+<p class="footnote">Each arm solves 40–60 of the 500 problems that the other misses, but the totals differ by only 2–3 points. Every p-value is far above 0.05.</p>
+<aside>McNemar's test looks only at the problems where two arms disagree, and asks whether one side wins those more often than a coin flip would. The exact binomial version is used here. The large disagreement counts show that the arms learned somewhat different things, even though their overall accuracy is the same.</aside>
+</section>

@@ -1,0 +1,12 @@
+<section id="b2" class="alt">
+<p class="eyebrow">PHASE 10 · MODERN GRPO</p>
+<h2 style="width:1600px;">The newer GRPO fixes worked as designed, but didn’t raise accuracy</h2>
+<div class="cards">
+<div class="card"><p class="tag">STEPS THAT TAUGHT NOTHING</p><p class="big medium">1 vs 27</p><p class="body">Out of 50, for B2 and B. Retrying until the answers differ kept almost every step useful.</p></div>
+<div class="card accent"><p class="tag">ACCURACY ON 500</p><p class="big warm medium">43.4%</p><p class="body">Against Arm B’s 46.0%, p = 0.22: no detectable difference.</p></div>
+<div class="card"><p class="tag">TRAINING TIME</p><p class="big medium">6×</p><p class="body">149 minutes against 25, from retries and two updates per step.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="footnote">B2 learned the answer format more fully (19 answers without \boxed{}, against 45) without solving more problems. Its entropy fell from 0.34 to about 0.1, with no KL penalty.</p>
+<aside>Arm B2 ran the book's olmo3_style.py: zero-gradient filtering and active sampling, token-level loss, no KL penalty, clip-higher, truncated importance sampling, no standard-deviation normalization and two inner epochs. The extra learning signal did not turn into accuracy at this budget of 50 steps and 4 rollouts. Falling entropy can mean the model is getting more confident or that it is narrowing onto fewer kinds of answer.</aside>
+</section>

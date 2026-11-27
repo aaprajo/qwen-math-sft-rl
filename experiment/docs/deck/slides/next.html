@@ -1,0 +1,14 @@
+<section id="next" class="alt">
+<p class="eyebrow">NEXT</p>
+<h2>What’s left, and what to try next</h2>
+<div style="display:grid; grid-template-columns:1fr 560px; gap:64px; margin-top:48px;">
+<ol style="font-size:30px; line-height:1.4; margin:0; padding-left:44px;">
+<li style="margin-bottom:24px;">Phase 9: the base model on all 500 problems (about 20 minutes) and the written conclusions.</li>
+<li style="margin-bottom:24px;">Arm A on all 500, skipped for now: about 7 hours, run in chunks.</li>
+<li style="margin-bottom:24px;">Arm C2: SFT → RL with a penalty for overlong answers and a format reward that counts only with a correct answer.</li>
+<li style="margin-bottom:24px;">A random-reward control for Arm B, to see how much of its gain needs a real reward.</li>
+</ol>
+<div class="card accent" style="animation:none;"><p class="tag">CAVEATS</p><p class="body">One run per arm and one seed: gaps under about 4 points are noise.</p><p class="body">50 steps of 4 rollouts is a very small RL budget.</p><p class="body">Token limits differ: 4,096 for A and C, 2,048 for the rest.</p></div>
+</div>
+<aside>The open items are cheap except the full Arm A eval. The two new experiments, C2 and the random-reward control, test the most likely explanations for the results: Arm C's long answers, and whether Arm B's gain comes from learning to reason or from learning the answer style.</aside>
+</section>

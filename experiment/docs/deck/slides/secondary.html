@@ -1,0 +1,12 @@
+<section id="secondary" class="alt">
+<p class="eyebrow">THE SECONDARY QUESTION</p>
+<h2>RL after SFT kept the accuracy and cut far fewer answers off</h2>
+<div class="cards">
+<div class="card"><p class="tag">CUT OFF AT 4,096 TOKENS</p><p class="big warm medium">34% → 13%</p><p class="body">Arm A to Arm C, first 100 problems.</p></div>
+<div class="card"><p class="tag">AVERAGE ANSWER</p><p class="big medium">−36%</p><p class="body">2,008 → 1,285 tokens per answer, first 100 problems.</p></div>
+<div class="card"><p class="tag">ACCURACY</p><p class="big medium">50% → 53%</p><p class="body">First 100 problems; within noise (p = 0.66).</p></div>
+</div>
+<div class="spacer"></div>
+<p class="footnote">On all 500, Arm C averages 1,447 tokens and cuts off 16.4%. Arm A was not run on all 500.</p>
+<aside>The secondary question was whether SFT followed by RL keeps SFT's accuracy while shortening answers. On the first 100 problems it does: cut-offs fell by more than half and answers by a third, with accuracy unchanged within noise. Arm C's RL used a 384-token limit during training, which likely pushed it toward shorter answers.</aside>
+</section>
