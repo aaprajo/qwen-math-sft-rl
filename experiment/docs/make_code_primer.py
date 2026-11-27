@@ -1129,15 +1129,16 @@ table([
     ["B2. Modern RL", "Like B, with newer GRPO fixes", "43.4%"],
     ["C. SFT → RL", "Arm A, then 50 steps of GRPO", "43.0%"],
 ], [0.2, 0.5, 0.3])
-P("<b>This guide</b> is about how the work was organised, not the machine learning. Part 1 shows what "
-  "spec-driven development (SDD) brought to the project and the files it created, with excerpts. Part 2 is a "
-  "playbook: what to do, and what to ask Claude Code, to add a new feature or experiment. The same approach "
+P("<b>This guide</b> is about how the work was organised, not the machine learning. Part 1 says what "
+  "spec-driven development (SDD) is and what it brought to the project. Part 2 is a playbook: what to do, and "
+  "what to ask Claude Code, to add a new feature or experiment. Part 3 shows the files behind it, with "
+  "excerpts from the real ones. The same approach "
   "fits any engineering or data-science project whose work comes in steps that each need a plan, a check "
   "and a record.")
 P("Companion document: " + C("experiment/docs/code-primer.pdf") + " walks through every code change from "
   "the base model to SFT to RL, and the changes needed to run it on a Mac.", small)
 
-chapter("PART 1", "Spec-driven development: how the work was organised")
+chapter("PART 1", "Why spec-driven development")
 P("Every change in this experiment was planned, made and checked through <b>spec-driven development</b> (SDD): "
   "before any code or run, a short written spec says what a piece of work does, how it will be done and how "
   "to tell it worked. The setup follows DeepLearning.AI's SDD recipe: a constitution written once, a "
@@ -1181,7 +1182,15 @@ table([
      "with who decided and when."],
 ], [0.25, 0.75])
 
-H("1.2 The constitution: mission.md")
+takeaway("SDD here is not ceremony: it is a small set of plain text files that an agent and a person both "
+         "read before acting. Its value showed most when things went wrong, because the plan, the reason for "
+         "each change and the evidence were already written down.")
+
+SDD_FILES_AT = len(S)
+chapter("PART 3", "Under the hood: the files SDD created")
+P("The playbook in Part 2 works because a few plain text files hold the plan, the rules and the record. "
+  "These are excerpts from the real ones in this project.")
+H("3.1 The constitution: mission.md")
 P("The mission states the question, the audience and the hard constraints. Everything else is checked "
   "against it.")
 code_block('''
@@ -1203,7 +1212,7 @@ Secondary: does SFT->RL keep SFT's accuracy while shortening answers (fewer cut-
 - Every number traceable to a command, checkpoint file and eval `.jsonl` file.
 ''', "specs/mission.md (excerpt)")
 
-H("1.3 The constitution: tech-stack.md")
+H("3.2 The constitution: tech-stack.md")
 P("Derived from the code, not from memory: which script each arm uses, its defaults, where it writes, and "
   "a <b>Gaps</b> list that grew as the runs found new problems.")
 code_block('''
@@ -1221,7 +1230,8 @@ code_block('''
 - **`distill.py` saves only at the end of an epoch and cannot resume**; a run killed mid-epoch is lost.
 ''', "specs/tech-stack.md (excerpt)")
 
-H("1.4 The constitution: roadmap.md")
+S.append(CondPageBreak(105 * mm))  # keep the heading with its long excerpt
+H("3.3 The constitution: roadmap.md")
 P("Phases small enough for one session, each with a goal, a reason and checkboxes. A phase is done when "
   "every box is checked; results and decisions are written back into it.")
 code_block('''
@@ -1244,7 +1254,7 @@ code_block('''
 **Later candidates (not scheduled):** C2 (...); B-random (Arm B with random rewards, ...).
 ''', "specs/roadmap.md (excerpt)")
 
-H("1.5 The rules for every agent: AGENTS.md")
+H("3.4 The rules for every agent: AGENTS.md")
 code_block('''
 1. Read `specs/mission.md`, `specs/tech-stack.md` and `specs/roadmap.md`.
 2. Work on one roadmap phase per branch (`phase-<N>-<kebab-name>`). Feature specs go in
@@ -1256,7 +1266,7 @@ code_block('''
 5. When a phase is done, check its boxes in `specs/roadmap.md` and commit the phase on its branch.
 ''', "AGENTS.md (the numbered rules)")
 
-H("1.6 The feature-spec skill")
+H("3.5 The feature-spec skill")
 P("A Claude Code skill in " + C(".claude/skills/feature-spec/SKILL.md") + " turns the next roadmap phase "
   "into a spec the same way every time. Its key steps:")
 code_block('''
@@ -1276,7 +1286,7 @@ After the spec: implement in a fresh session, validate against `validation.md`, 
 boxes in `specs/roadmap.md`, commit on the phase branch, merge, delete the branch.
 ''', ".claude/skills/feature-spec/SKILL.md (excerpt)")
 
-H("1.7 A feature spec: Phase 10's three files")
+H("3.6 A feature spec: Phase 10's three files")
 P("<b>requirements.md</b> fixes scope and records each decision with its reason, including what the "
   "script changes compared with the previous arm, read from the code:")
 code_block('''
@@ -1319,7 +1329,7 @@ Arm B2 trained 50 steps, evaluated on 500, compared with Arm B, logged; Phase 10
 committed and merged.
 ''', "specs/2026-11-26-modern-grpo/validation.md (excerpt)")
 
-H("1.8 The record: results.md and git")
+H("3.7 The record: results.md and git")
 P("The run log has one row per run, failures included, with the same columns every time:")
 code_block('''
 | Date | Phase / Arm | Command | Settings | Outputs | Notes |
@@ -1337,17 +1347,16 @@ ac337d9 Phase 10: attempt 1 killed at step 25 (memory/swap); rerun in 5-step seg
 ...
 b6c1bed Add SDD constitution derived from existing code
 ''', "git log --oneline: one branch and one merge per phase, each step committed with its reason")
-takeaway("SDD here is not ceremony: it is a small set of plain text files that an agent and a person both "
-         "read before acting. Its value showed most when things went wrong, because the plan, the reason for "
-         "each change and the evidence were already written down.")
 
 # ----------------------------------------------------------------------------------------------------------
 # SDD guide, Part 2: playbook
 # ----------------------------------------------------------------------------------------------------------
+SDD_PLAYBOOK_AT = len(S)
 chapter("PART 2", "Playbook: adding a new feature or arm")
 P("This is what to do, and what to ask Claude Code, to add something new: a new arm such as C2, a new "
   "measurement, or a new analysis. The example throughout is <b>Arm C2</b>: Arm C with a penalty for overlong "
-  "answers and a format reward that counts only when the answer is correct.")
+  "answers and a format reward that counts only when the answer is correct. The files each step touches "
+  "are shown in Part 3.")
 table([
     ["Step", "You do", "Claude Code does", "Files touched"],
     ["1. Add a phase", "Say what you want and why, e.g. “Add a phase to the roadmap for C2”",
@@ -1425,7 +1434,9 @@ takeaway("The playbook is the loop this whole experiment followed for every phas
          "on how to tell it worked, build and check small, run, record, close. The specs keep that loop "
          "repeatable whoever, or whichever session, does the work.")
 
-SDD, S = S, MAIN
+# Reading order: Part 1 (why), Part 2 (playbook), then Part 3 (the files)
+SDD = S[:SDD_FILES_AT] + S[SDD_PLAYBOOK_AT:] + S[SDD_FILES_AT:SDD_PLAYBOOK_AT]
+S = MAIN
 
 # ----------------------------------------------------------------------------------------------------------
 # Appendix
