@@ -1,0 +1,15 @@
+<section id="results">
+<p class="eyebrow">RESULTS</p>
+<h2>MATH-500 accuracy for every arm</h2>
+<table class="plan" style="font-size:28px; margin-top:48px;">
+<tr><th style="width:20%;">Arm</th><th>All 500</th><th>First 100</th><th>Avg answer</th><th>Cut off</th><th>Train time</th><th>Peak memory</th></tr>
+<tr><td class="key">0. Base</td><td>15.2%*</td><td>18%</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+<tr><td class="key">A. SFT</td><td>45.0%*</td><td>50%</td><td>2,008 tokens</td><td>34%</td><td>208 min</td><td>7.3 GB</td></tr>
+<tr><td class="key">B. RL only</td><td class="hl">46.0%</td><td>49%</td><td>610 tokens</td><td>8.4%</td><td class="hl">25 min</td><td>8.3 GB</td></tr>
+<tr><td class="key">B2. Modern RL</td><td>43.4%</td><td>50%</td><td>528 tokens</td><td>7.8%</td><td>149 min</td><td>10.8 GB</td></tr>
+<tr><td class="key">C. SFT → RL</td><td>43.0%</td><td class="hl">53%</td><td>1,447 tokens</td><td>16.4%</td><td>208 + 34 min</td><td>9.5 GB</td></tr>
+</table>
+<div class="spacer"></div>
+<p class="footnote">* The author’s number: base and Arm A were run on the first 100 problems only. Arm A’s length and cut-off are on the first 100. Token limits: 4,096 for A and C, 2,048 for the rest. Memory is peak tensor memory.</p>
+<aside>The first-100 column is the only one where all five arms were run on exactly the same problems. On it, every trained arm lands between 49% and 53%, which is within noise of each other for 100 problems. On all 500, B, B2 and C are within 3 points, also within noise: one standard error is about 2.2 points.</aside>
+</section>

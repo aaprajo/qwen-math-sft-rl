@@ -1,0 +1,12 @@
+<section id="arms">
+<p class="eyebrow">THE DESIGN</p>
+<h2>Five arms, one test set</h2>
+<div class="cards five">
+<div class="card"><p class="tag">ARM 0</p><h3>Base</h3><p class="body">Qwen3 0.6B base model with no training.</p><p class="ref">Author’s result: 15.2%</p></div>
+<div class="card"><p class="tag">ARM A</p><h3>SFT only</h3><p class="body">One epoch of distillation on reasoning traces from Qwen3-235B.</p><p class="ref">Author’s result: 45.0%</p></div>
+<div class="card accent"><p class="tag">ARM B</p><h3>RL only</h3><p class="body">50 steps of the book’s basic GRPO from the base model. Reward: a correct answer.</p><p class="ref">Chapter 6 script</p></div>
+<div class="card accent"><p class="tag">ARM B2</p><h3>Modern RL</h3><p class="body">Arm B with the book’s Olmo 3 and DAPO fixes, such as retrying problems that teach nothing.</p><p class="ref">Added in Phase 10</p></div>
+<div class="card accent"><p class="tag">ARM C</p><h3>SFT → RL</h3><p class="body">50 steps of GRPO from the Arm A checkpoint, plus a reward for answer format.</p><p class="ref">Chapter 7 script</p></div>
+</div>
+<aside>Each arm reuses a script from the book: chapter 3 for evaluation, chapter 8 for distillation, chapters 6 and 7 for GRPO. Arm A learns think tokens, so Arm C uses the chapter 7 script, whose tokenizer knows them. Arm B2 was added after the first results, to test whether newer GRPO techniques fix Arm B's wasted steps. The teacher traces are the author's published dataset, so no API calls are needed.</aside>
+</section>

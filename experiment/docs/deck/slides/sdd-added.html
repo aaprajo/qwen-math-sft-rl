@@ -1,0 +1,17 @@
+<section id="sdd-added">
+<p class="eyebrow">SDD-FROM-REPO, IN DETAIL</p>
+<h2>What it added that the book repo didn’t have</h2>
+<p class="small" style="margin-top:24px; width:1500px;">The book repo ships code for every chapter, a README, 29 test files and CPU-only CI, but no goal beyond teaching, no plan and no rules for agents. One commit, written from reading the code, added:</p>
+<table class="plan" style="font-size:26px;">
+<tr><th style="width:24%;">Added</th><th>What it gives the experiment</th></tr>
+<tr><td>mission.md</td><td>The research question, the constraints and what counts as success</td></tr>
+<tr><td>tech-stack.md</td><td>Each arm’s script, and where the book’s defaults differ from the plan (2 epochs, lr 5e-6, 8 rollouts)</td></tr>
+<tr><td>Gaps, before any run</td><td>Peak memory is CUDA-only; Arm A and C evals write the same file; no results file</td></tr>
+<tr><td>roadmap.md</td><td>Nine phases with 31 checkboxes, each small enough for one session</td></tr>
+<tr><td>AGENTS.md</td><td>Rules for every agent: read the specs first, one branch per phase, no book edits</td></tr>
+<tr><td>feature-spec skill</td><td>A repeatable way to turn the next phase into requirements, a plan and validation</td></tr>
+</table>
+<div class="spacer"></div>
+<p class="small">The specs stay current: gaps the runs found later, such as the Mac GPU memory leak, went back into tech-stack.md.</p>
+<aside>The point of deriving specs from the repo, instead of writing them from scratch, is that the gaps come from the actual code. For example, the eval script names its output after the model kind and device only, so Arm A and Arm C would overwrite each other’s results. That was caught before any run. Other gaps found at the start: train time is printed per step but never saved as a total, and the plan’s settings (1 epoch, lr 1e-5, 4 rollouts) differ from the scripts’ defaults, so every command has to set them explicitly.</aside>
+</section>

@@ -1,0 +1,15 @@
+<section id="roadmap">
+<p class="eyebrow">THE PLAN</p>
+<h2>Ten phases, nine done</h2>
+<table class="plan">
+<tr><th style="width:8%;">Phase</th><th style="width:52%;">What</th><th>Status</th></tr>
+<tr><td>1–4</td><td>Setup, baseline smoke test, measurement helpers, RL smoke test</td><td class="done">Done</td></tr>
+<tr><td>5</td><td>SFT training (Arm A, one epoch)</td><td class="done">Done: validation loss 0.326</td></tr>
+<tr><td>6</td><td>SFT evaluation</td><td class="done">Done on 100: 50%; 500 skipped</td></tr>
+<tr><td>7</td><td>RL only (Arm B, 50 steps)</td><td class="done">Done: 46.0% on 500</td></tr>
+<tr><td>8</td><td>SFT → RL (Arm C, 50 steps)</td><td class="done">Done: 43.0% on 500</td></tr>
+<tr><td>9</td><td>Final evaluations and the answer</td><td class="now">Open: base on 500, write-up</td></tr>
+<tr><td>10</td><td>Modern GRPO (Arm B2, 50 steps)</td><td class="done">Done: 43.4% on 500</td></tr>
+</table>
+<aside>Each phase is small enough for one focused session, gets its own branch and a short spec (requirements, plan, validation), and is committed and merged when its boxes are checked. Phase 10 was added to the roadmap after the research into newer RL techniques. The full 500-problem eval of Arm A was skipped for now: it takes about 7 hours, and the author's 45.0% stands in.</aside>
+</section>
