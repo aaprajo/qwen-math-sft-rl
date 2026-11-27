@@ -142,19 +142,32 @@ def pipeline():
                          textAnchor="middle"))
 
     bw, bh = 108, 52
-    box(0, 70, bw, bh, "Arm 0: Base", ["Qwen3 0.6B base", "no training", "18% (first 100)"], MUTED)
-    box(170, 135, bw, bh, "Arm A: SFT", ["distill.py, 1 epoch", "teacher traces", "50% (first 100)"], BLUE)
-    box(170, 70, bw, bh, "Arm B: RL", ["ch06 GRPO, 50 steps", "correctness reward", "46.0% (500)"], RUST)
-    box(170, 5, bw, bh, "Arm B2: modern RL", ["olmo3_style, 50 steps", "active sampling", "43.4% (500)"], RUST)
-    box(345, 135, bw, bh, "Arm C: SFT → RL", ["7_6 GRPO, 50 steps", "+ format reward", "43.0% (500)"], RUST)
+    box(0, 70, bw, bh, "Arm 0: Base", ["Qwen3 0.6B base", "no training", "18% accuracy (first 100)"], MUTED)
+    box(170, 135, bw, bh, "Arm A: SFT", ["distill.py, 1 epoch", "teacher traces", "50% accuracy (first 100)"], BLUE)
+    box(170, 70, bw, bh, "Arm B: RL", ["ch06 GRPO, 50 steps", "correctness reward", "46.0% accuracy (500)"], RUST)
+    box(170, 5, bw, bh, "Arm B2: modern RL", ["olmo3_style, 50 steps", "active sampling", "43.4% accuracy (500)"], RUST)
+    box(345, 135, bw, bh, "Arm C: SFT → RL", ["book script 7_6, 50 steps", "+ format reward", "43.0% accuracy (500)"], RUST)
     arrow(bw, 108, 170, 158, "imitate")
     arrow(bw, 96, 170, 96, "explore")
     arrow(bw, 84, 170, 32, "explore")
     arrow(170 + bw, 161, 345, 161, "explore")
-    d.add(String(345 + bw / 2, 110, "Every arm is scored by the same", fontName="Arial", fontSize=7.4,
-                 fillColor=MUTED, textAnchor="middle"))
-    d.add(String(345 + bw / 2, 100, "evaluate_math500.py on MATH-500", fontName="Arial", fontSize=7.4,
-                 fillColor=MUTED, textAnchor="middle"))
+    notes = [("Every arm is scored by the same", "Arial"),
+             ("evaluate_math500.py on MATH-500.", "Arial"),
+             None,
+             ("Percentages are accuracy:", "Arial-Bold"),
+             ("the share of problems solved, on", "Arial"),
+             ("the first 100 problems or all 500.", "Arial"),
+             None,
+             ("7_6 is the book's chapter 7 script", "Arial-Bold"),
+             ("7_6_plus_format_reward.py: step 6", "Arial"),
+             ("of chapter 7, which adds a format", "Arial"),
+             ("reward (see Part 5).", "Arial")]
+    y = 112
+    for n in notes:
+        if n:
+            d.add(String(345 + bw / 2, y, n[0], fontName=n[1], fontSize=7.4, fillColor=MUTED,
+                         textAnchor="middle"))
+        y -= 10 if n else 5
     S.append(d)
 
 
@@ -672,7 +685,9 @@ P("Minimising this raises the log-probability of answers with positive advantage
   "negative ones, in proportion. The advantages are " + C(".detach()") + "ed: they are fixed weights, not "
   "something to optimise. With all advantages zero the loss is zero and the step changes nothing.")
 S.append(Paragraph("<b>SFT and GRPO side by side.</b> SFT: loss = −mean log p(teacher's token). "
-                   "GRPO: loss = −mean over answers of A × log p(own answer). If every advantage were +1 "
+                   "GRPO: loss = −mean over answers of (advantage × log p(own answer)), the code's "
+                   "<font name=\"Mono\">-(advantages * logps).mean()</font>, with each answer's advantage "
+                   "from 4.4. If every advantage were +1 "
                    "and the answers were the teacher's, GRPO would be SFT. RL is imitation of your own best "
                    "attempts, weighted by how much better they were.", callout))
 
@@ -710,14 +725,16 @@ takeaway("Fifty graded problems, a single number of feedback per answer, took th
 # ----------------------------------------------------------------------------------------------------------
 chapter("PART 5 · ARM C", "SFT → RL: reinforcing a model that already reasons")
 P("Arm C runs GRPO on top of Arm A's checkpoint. It uses the chapter 7 script "
-  + C("7_6_plus_format_reward.py") + ", because chapter 6's script loads the base tokenizer, which would not "
+  + C("7_6_plus_format_reward.py") + ". Chapter 7 builds GRPO up one numbered script at a time: " + C("7_3") + " adds tracking, "
+  + C("7_4") + " the clipped probability ratio, " + C("7_5") + " the KL penalty and " + C("7_6")
+  + " a format reward, so " + C("7_6") + " is step 6. Arm C uses it because chapter 6's script loads the base tokenizer, which would not "
   "match a model trained with think tokens and the chat template.")
 table([
     ["What changes from Arm B", "Arm B", "Arm C"],
     ["Starting weights", "Base model", C("--checkpoint_path experiment/train/armA-sft-epoch1.pth")],
     ["Tokenizer", "Base", "Reasoning, chat template (to match Arm A)"],
     ["Reward", "Correct (0 or 1)", "Correct + 1.0 × format (0 to 2)"],
-    ["Objective", "−A × log p", "PPO-style clipped ratio (equal to Arm B's here)"],
+    ["Objective", "−advantage × log p", "PPO-style clipped ratio (equal to Arm B's here)"],
     ["Model copies", "One", "Plus an old-model copy per step"],
     ["Rollout length", "512 new tokens", "384 (memory; its answers are longer)"],
     ["Evaluation", "Base, 2,048 tokens", "Reasoning, 4,096 tokens"],
